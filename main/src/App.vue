@@ -24,7 +24,7 @@ export default {
     return {
       isLoading: true,
       microApps,
-      current: '/sub-vue/'
+      current: ''
     }
   },
   computed: {
@@ -55,9 +55,14 @@ export default {
     },
     bindCurrent () {
       const path = window.location.pathname
-      if (this.microApps.findIndex(item => item.activeRule === path) >= 0) {
-        this.current = path
-      }
+      const currentPath = path.replace(/\/+$/, '') || '/'
+      const activeApp = this.microApps.find(item => {
+        const activeRule = item.activeRule.replace(/\/+$/, '') || '/'
+        return currentPath === activeRule || currentPath.startsWith(`${activeRule}/`)
+      })
+
+      // 子应用有自己的 history 路由，例如 /sub-vue/about，导航仍应高亮 sub-vue。
+      this.current = activeApp ? activeApp.activeRule : ''
     },
     listenRouterChange () {
       const _wr = function (type) {
